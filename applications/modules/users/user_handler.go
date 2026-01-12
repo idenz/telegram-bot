@@ -21,6 +21,9 @@ func RegisterHandlers(b *bot.Bot, h *Handler) {
 }
 
 func (h *Handler) Start(ctx context.Context, b *bot.Bot, u *models.Update) {
+	// ctx_timeout, cancel := context.WithTimeout(ctx, 5*time.Second)
+	// defer cancel()
+
 	msg := u.Message
 
 	// Convert to object id
@@ -32,7 +35,7 @@ func (h *Handler) Start(ctx context.Context, b *bot.Bot, u *models.Update) {
 	// 	Username: msg.From.Username,
 	// 	Role:     "member",
 	// }
-	// h.service.Register(ctx, body)
+	// h.service.Register(ctx_timeout, body)
 
 	b.SendMessage(ctx, &bot.SendMessageParams{
 		ChatID: msg.Chat.ID,

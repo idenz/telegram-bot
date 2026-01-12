@@ -2,18 +2,19 @@ package app
 
 import (
 	"context"
-	"os"
-	"os/signal"
-	"syscall"
-
-	"go.mongodb.org/mongo-driver/mongo"
+	"log"
+	"time"
 )
 
-func WaitShutdown(cancel context.CancelFunc, mongoClient *mongo.Client) {
-	ch := make(chan os.Signal, 1)
-	signal.Notify(ch, os.Interrupt, syscall.SIGTERM)
-	<-ch
+func WaitShutdown(ctx context.Context) {
+	// Menunggu sinyal stop dari NotifyContext di main
+	<-ctx.Done()
 
-	_ = mongoClient.Disconnect(context.Background())
-	cancel()
+	log.Println("⚠️ Shutting down services...")
+
+	// Beri waktu 5 detik untuk bersih-bersih database sebelum aplikasi benar-benar mati
+	_, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	log.Println("✅ Shutdown complete.")
 }

@@ -3,7 +3,9 @@ package app
 import (
 	"assterisk/applications/config"
 	"assterisk/applications/databases"
+	"assterisk/applications/modules/products"
 	"assterisk/applications/modules/users"
+	"time"
 
 	"context"
 	"log"
@@ -13,35 +15,30 @@ import (
 )
 
 type Module interface {
-	Register(*bot.Bot, *mongo.Database)
+	Register(context.Context, *bot.Bot, *mongo.Database)
 }
 
-type App struct {
-	ctx    context.Context
-	cancel context.CancelFunc
-}
+func Run(ctx context.Context) {
 
-func New() *App {
-	ctx, cancel := context.WithCancel(context.Background())
-	return &App{ctx: ctx, cancel: cancel}
-}
+	ctx_timeout, cancel := context.WithTimeout(ctx, 10*time.Second)
+	defer cancel()
 
-func (a *App) Run() {
+	// Config
 	cfg, err := config.Load("configs.yaml")
 	if err != nil {
 		log.Fatal("failed to load config:", err)
 	}
+
 	// Database
-	mongoClient, err := databases.NewMongoClient(a.ctx, cfg.Mongo.URI, cfg.Mongo.DBName)
+	mongoClient, err := databases.NewMongoClient(ctx_timeout, cfg.Mongo.URI, cfg.Mongo.DBName)
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	log.Println("Mongo Connected")
-
 	// Modules
 	modules := []Module{
 		&users.Init{},
+		&products.Init{},
 	}
 
 	opts := []bot.Option{
@@ -53,11 +50,13 @@ func (a *App) Run() {
 		log.Fatal(err)
 	}
 
-	for _, m := range modules {
-		m.Register(b, mongoClient.Database)
-	}
+	go func() {
+		for _, m := range modules {
+			go m.Register(ctx, b, mongoClient.Database)
+		}
+	}()
 
-	go WaitShutdown(a.cancel, mongoClient.Client)
+	go WaitShutdown(ctx)
 
-	b.Start(a.ctx)
+	b.Start(ctx)
 }

@@ -14,13 +14,13 @@ func NewService(r *Repository) *Service {
 }
 
 func (s *Service) Register(ctx context.Context, body Models) {
-	_ = s.repo.Create(&body)
+	_ = s.repo.Create(ctx, &body)
 }
 
 // Load into in-memory cache (call on startup)
-func (s *Service) Load() error {
+func (s *Service) Load(ctx context.Context) error {
 
-	list, err := s.repo.GetAll()
+	list, err := s.repo.GetAll(ctx)
 	if err != nil {
 		return err
 	}

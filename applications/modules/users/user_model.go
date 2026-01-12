@@ -28,9 +28,7 @@ func NewRepository(db *mongo.Database) *Repository {
 	}
 }
 
-func (r *Repository) GetAll() ([]Models, error) {
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
+func (r *Repository) GetAll(ctx context.Context) ([]Models, error) {
 
 	cursor, err := r.collection.Find(ctx, bson.M{})
 	if err != nil {
@@ -46,9 +44,7 @@ func (r *Repository) GetAll() ([]Models, error) {
 	return res, nil
 }
 
-func (r *Repository) GetByID(id string) (*Models, error) {
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
+func (r *Repository) GetByID(ctx context.Context, id string) (*Models, error) {
 
 	objID, err := primitive.ObjectIDFromHex(id)
 	if err != nil {
@@ -63,17 +59,13 @@ func (r *Repository) GetByID(id string) (*Models, error) {
 	return &res, err
 }
 
-func (r *Repository) Create(user *Models) error {
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
+func (r *Repository) Create(ctx context.Context, user *Models) error {
 
 	_, err := r.collection.InsertOne(ctx, user)
 	return err
 }
 
-func (r *Repository) UpdateStatus(id string, status string) error {
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
+func (r *Repository) UpdateStatus(ctx context.Context, id string, status string) error {
 
 	objID, err := primitive.ObjectIDFromHex(id)
 	if err != nil {
@@ -88,9 +80,7 @@ func (r *Repository) UpdateStatus(id string, status string) error {
 	return err
 }
 
-func (r *Repository) Delete(id string) error {
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
+func (r *Repository) Delete(ctx context.Context, id string) error {
 
 	objID, err := primitive.ObjectIDFromHex(id)
 	if err != nil {

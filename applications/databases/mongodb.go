@@ -2,7 +2,6 @@ package databases
 
 import (
 	"context"
-	"time"
 
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
@@ -21,10 +20,7 @@ func NewMongoClient(ctx context.Context, uri, dbName string) (*MongoClient, erro
 	opt.SetRetryReads(false)
 	opt.SetRetryWrites(false)
 
-	ctx2, cancel := context.WithTimeout(ctx, 10*time.Second)
-	defer cancel()
-
-	c, err := mongo.Connect(ctx2, opt)
+	c, err := mongo.Connect(ctx, opt)
 
 	if err != nil {
 		return nil, err
