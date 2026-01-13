@@ -17,9 +17,66 @@ func NewService(r *Repository) *Service {
 	return &Service{repo: r, cache: map[string]bool{}}
 }
 
-func (s *Service) GetAll(ctx context.Context) ([]Models, error) {
+func (s *Service) CountProducts(ctx context.Context, keyword string) (int64, error) {
+	pipeline := mongo.Pipeline{
+		{{Key: "$search", Value: bson.M{
+			"index": "product_search",
+			"text": bson.M{
+				"query": keyword,
+				"path":  []string{"name", "description", "category", "brand"},
+				"fuzzy": bson.M{
+					"maxEdits": 2,
+				}},
+		}}},
+		{{Key: "$count", Value: "total"}},
+	}
 
-	cursor, err := s.repo.collection.Find(ctx, bson.M{})
+	cursor, err := s.repo.collection.Aggregate(ctx, pipeline)
+	if err != nil {
+		return 0, err
+	}
+	defer cursor.Close(ctx)
+
+	var result []struct {
+		Total int64 `bson:"total"`
+	}
+	if err := cursor.All(ctx, &result); err != nil {
+		return 0, err
+	}
+
+	if len(result) == 0 {
+		return 0, nil
+	}
+
+	return result[0].Total, nil
+}
+
+func (s *Service) FindWithKeyword(ctx context.Context, keyword string, page int, limit int) ([]Models, error) {
+
+	if page < 1 {
+		page = 1
+	}
+	skip := (page - 1) * limit
+
+	pipeline := mongo.Pipeline{
+		{{Key: "$search", Value: bson.M{
+			"index": "product_search",
+			"text": bson.M{
+				"query": keyword,
+				"path":  []string{"name", "description", "category", "brand"},
+				"fuzzy": bson.M{
+					"maxEdits": 2,
+				}},
+		}}},
+
+		{{Key: "$addFields", Value: bson.M{"score": bson.M{"$meta": "searchScore"}}}},
+		{{Key: "$sort", Value: bson.M{"score": -1}}},
+
+		{{Key: "$skip", Value: skip}},
+		{{Key: "$limit", Value: limit}},
+	}
+
+	cursor, err := s.repo.collection.Aggregate(ctx, pipeline)
 	if err != nil {
 		return nil, err
 	}
