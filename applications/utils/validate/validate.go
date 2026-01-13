@@ -18,9 +18,9 @@ func Integer(field, value string) (int, error) {
 
 func Type(value string) (string, error) {
 	switch value {
-	case "pcs", "box", "ikat":
+	case "pcs", "box", "ikat", "pack":
 		return value, nil
 	default:
-		return value, errors.New("Type harus pcs | box | ikat")
+		return value, errors.New("Type harus pcs | box | ikat | pack")
 	}
 }

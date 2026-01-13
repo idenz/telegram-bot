@@ -2,7 +2,7 @@ package databases
 
 import (
 	"context"
-
+	
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
@@ -30,6 +30,8 @@ func NewMongoClient(ctx context.Context, uri, dbName string) (*MongoClient, erro
 	if err := c.Ping(ctx, nil); err != nil {
 		return nil, err
 	}
+
+	log.Print("Connected Mongodb");
 
 	return &MongoClient{Client: c, Database: c.Database(dbName)}, nil
 }

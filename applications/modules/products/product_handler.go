@@ -22,13 +22,13 @@ func NewHandler(s *Service) *Handler {
 
 func RegisterHandlers(b *bot.Bot, h *Handler) {
 
-	b.RegisterHandler(bot.HandlerTypeMessageText, "/add", bot.MatchTypeExact, h.Create)
+	b.RegisterHandler(bot.HandlerTypeMessageText, "add", bot.MatchTypeCommand, h.Create)
 }
 
 func (h *Handler) Create(ctx context.Context, b *bot.Bot, u *models.Update) {
 	ctx_timeout, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
-
+    
 	msg := u.Message
 	text := msg.Text
 	args := strings.Fields(text)
@@ -43,7 +43,7 @@ func (h *Handler) Create(ctx context.Context, b *bot.Bot, u *models.Update) {
 
 	errors := errorHandler.NewBag()
 
-	price, err := validation.Integer("price", args[2])
+	price, err := validation.Integer("price", args[3])
 	errors.Add("price", err)
 
 	stock, err := validation.Integer("stock", args[8])
